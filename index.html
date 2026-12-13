@@ -99,9 +99,11 @@
         </div>
     </main>
 
+    <script src="calculator-engine.js"></script>
     <script>
         const display = document.querySelector("#display");
         const buttons = document.querySelectorAll("button");
+        const { evaluateExpression, appendInput } = window.CalculatorEngine;
         let expression = "";
 
         function updateDisplay(value) {
@@ -109,12 +111,12 @@
         }
 
         function calculate() {
+            if (!expression) {
+                return;
+            }
             try {
-                if (!/^[0-9+\-*/%. ()]+$/.test(expression)) {
-                    throw new Error("Invalid expression");
-                }
-                const result = Function(`"use strict"; return (${expression.replaceAll("%", "/100")})`)();
-                expression = Number.isFinite(result) ? String(result) : "";
+                const result = evaluateExpression(expression);
+                expression = String(result);
                 updateDisplay(expression);
             } catch {
                 expression = "";
@@ -135,7 +137,7 @@
                     calculate();
                     return;
                 } else if (value) {
-                    expression += value;
+                    expression = appendInput(expression, value);
                 }
 
                 updateDisplay(expression);
