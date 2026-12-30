@@ -1,16 +1,146 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>My First Webpage</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            background: #101827;
+        }
+
+        .calculator {
+            width: min(92vw, 360px);
+            padding: 1rem;
+            border-radius: 1rem;
+            background: #1f2937;
+            box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 35%);
+        }
+
+        #display {
+            width: 100%;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border: 0;
+            border-radius: 0.75rem;
+            background: #111827;
+            color: white;
+            font: 2rem monospace;
+            text-align: right;
+        }
+
+        .keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.65rem;
+        }
+
+        button {
+            min-height: 3.5rem;
+            border: 0;
+            border-radius: 0.75rem;
+            background: #374151;
+            color: white;
+            font-size: 1.15rem;
+            cursor: pointer;
+        }
+
+        button:hover,
+        button:focus-visible {
+            background: #4b5563;
+        }
+
+        button.operator {
+            background: #7c3aed;
+        }
+
+        button.equals {
+            grid-column: span 2;
+            background: #059669;
+        }
+    </style>
 </head>
-
 <body>
+    <main class="calculator" aria-label="Calculator">
+        <input id="display" aria-label="Calculator display" value="0" readonly>
+        <div class="keys">
+            <button type="button" data-action="clear">C</button>
+            <button type="button" data-action="backspace">DEL</button>
+            <button type="button" data-value="%" class="operator">%</button>
+            <button type="button" data-value="/" class="operator">/</button>
+            <button type="button" data-value="7">7</button>
+            <button type="button" data-value="8">8</button>
+            <button type="button" data-value="9">9</button>
+            <button type="button" data-value="*" class="operator">*</button>
+            <button type="button" data-value="4">4</button>
+            <button type="button" data-value="5">5</button>
+            <button type="button" data-value="6">6</button>
+            <button type="button" data-value="-" class="operator">-</button>
+            <button type="button" data-value="1">1</button>
+            <button type="button" data-value="2">2</button>
+            <button type="button" data-value="3">3</button>
+            <button type="button" data-value="+" class="operator">+</button>
+            <button type="button" data-value="0">0</button>
+            <button type="button" data-value=".">.</button>
+            <button type="button" data-action="calculate" class="equals">=</button>
+        </div>
+    </main>
 
-    <h1>Hello World!</h1>
+    <script>
+        const display = document.querySelector("#display");
+        const buttons = document.querySelectorAll("button");
+        let expression = "";
 
-    <p>This is my first HTML webpage.</p>
+        function updateDisplay(value) {
+            display.value = value || "0";
+        }
 
-    <button>Click Me</button>
+        function calculate() {
+            try {
+                if (!/^[0-9+\-*/%. ()]+$/.test(expression)) {
+                    throw new Error("Invalid expression");
+                }
+                const result = Function(`"use strict"; return (${expression.replaceAll("%", "/100")})`)();
+                expression = Number.isFinite(result) ? String(result) : "";
+                updateDisplay(expression);
+            } catch {
+                expression = "";
+                updateDisplay("Error");
+            }
+        }
 
+        buttons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const value = button.dataset.value;
+                const action = button.dataset.action;
+
+                if (action === "clear") {
+                    expression = "";
+                } else if (action === "backspace") {
+                    expression = expression.slice(0, -1);
+                } else if (action === "calculate") {
+                    calculate();
+                    return;
+                } else if (value) {
+                    expression += value;
+                }
+
+                updateDisplay(expression);
+            });
+        });
+    </script>
 </body>
 </html>
